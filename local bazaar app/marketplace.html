@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bazaar - City Hyper-local Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { scrollbar-width: thin; scrollbar-color: rgba(59, 130, 246, 0.3) transparent; }
+        ::-webkit-scrollbar { height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.3); border-radius: 3px; }
+        .stories-scroll { scroll-behavior: smooth; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1); }
+        .fab-button { animation: pulse-fab 2s infinite; }
+        @keyframes pulse-fab { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        .modal-overlay { animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content { animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .star-rating { color: #fbbf24; }
+        .badge-fastest { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+        .sticky-top { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Sticky Navigation Bar -->
+    <nav class="sticky-top sticky top-0 z-40 border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between gap-4 mb-3">
+                <!-- Logo & Location -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">B</span>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-gray-900">Bazaar</h1>
+                        <div class="flex items-center gap-1 text-sm text-gray-600">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"/></svg>
+                            <select id="location" class="bg-transparent border-none text-gray-700 font-semibold cursor-pointer focus:outline-none">
+                                <option>Gwalior, MP</option>
+                                <option>Jabalpur, MP</option>
+                                <option>Indore, MP</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Icon -->
+                <div class="relative">
+                    <button id="cart-btn" class="relative p-2 text-gray-600 hover:text-blue-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span id="cart-count" class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative">
+                <input 
+                    type="text" 
+                    id="search-input"
+                    placeholder="Search items, shops, or malls..."
+                    class="w-full px-4 py-2 bg-white border border-gray-300 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                <svg class="absolute right-4 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Live Stories/Updates -->
+    <div class="bg-white border-b border-gray-200 px-4 py-4">
+        <div class="max-w-7xl mx-auto">
+            <p class="text-xs font-semibold text-gray-500 mb-3 uppercase">Live Updates</p>
+            <div class="stories-scroll flex gap-4 overflow-x-auto pb-2">
+                <div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full border-2 border-blue-600 bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"/></svg>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-700 text-center">Fresh Stock</span>
+                </div>
+                <div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full border-2 border-green-500 bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.3A4.5 4.5 0 1113.5 13H11V9.413l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z"/></svg>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-700 text-center">Deals</span>
+                </div>
+                <div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full border-2 border-orange-500 bg-gradient-to-br from-orange-100 to-orange-50 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 012-2h6a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V3z"/></svg>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-700 text-center">New Items</span>
+                </div>
+                <div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full border-2 border-pink-500 bg-gradient-to-br from-pink-100 to-pink-50 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-pink-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9.868 11.752l2.482-2.482a.75.75 0 10-1.06-1.061L8.808 10.69l-.26-.26a.75.75 0 10-1.06 1.06l.26.26-2.47 2.47a.75.75 0 101.06 1.061l2.47-2.47.26.26a.75.75 0 101.06-1.06l-.26-.26zM2 10a8 8 0 1116 0 8 8 0 01-16 0z"/></svg>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-700 text-center">Trending</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Section 1: Thela Magic (Street Vendors) -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Thela Magic 🛵</h2>
+                    <p class="text-sm text-gray-600 mt-1">Local street vendors with fastest delivery</p>
+                </div>
+            </div>
+
+            <div id="vendors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Vendors will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Section 2: Premium Malls -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Premium Malls 🏬</h2>
+                    <p class="text-sm text-gray-600 mt-1">City's biggest shopping destinations</p>
+                </div>
+            </div>
+
+            <div id="malls-grid" class="grid grid-cols-1 gap-6">
+                <!-- Malls will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Section 3: Everyday Essentials (Kirana) -->
+        <section>
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Everyday Essentials 🛒</h2>
+                    <p class="text-sm text-gray-600 mt-1">Best local kirana prices, delivered fresh</p>
+                </div>
+            </div>
+
+            <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Products will be populated by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Action Button (Shopkeeper Login) -->
+    <button id="fab-btn" class="fab-button fixed bottom-8 right-8 bg-blue-600 text-white rounded-full p-4 shadow-lg hover:bg-blue-700 transition z-30">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+    </button>
+    <div id="fab-label" class="fixed bottom-24 right-8 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shadow-lg">
+        Shopkeeper Login
+    </div>
+
+    <!-- Modal for Vendor Dashboard -->
+    <div id="vendor-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal-overlay">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-900">Add Your Item</h3>
+                <button id="modal-close" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+                </button>
+            </div>
+
+            <form id="vendor-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Item Image URL</label>
+                    <input 
+                        type="text" 
+                        id="item-image" 
+                        placeholder="https://images.unsplash.com/..."
+                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Item Name</label>
+                    <input 
+                        type="text" 
+                        id="item-name" 
+                        placeholder="e.g., Fresh Tomatoes"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Price (₹)</label>
+                    <input 
+                        type="number" 
+                        id="item-price" 
+                        placeholder="100"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Category</label>
+                    <select id="item-category" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="Vegetables">Vegetables</option>
+                        <option value="Fruits">Fruits</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Spices">Spices</option>
+                    </select>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition"
+                >
+                    Post to Market
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-8 left-8 bg-green-500 text-white px-6 py-4 rounded-xl shadow-lg z-50 max-w-sm">
+        <p id="toast-message"></p>
+    </div>
+
+    <script>
+        // Sample Data
+        const vendors = [
+            { id: 1, name: "Raj's Chaat Corner", rating: 4.8, ratingCount: 342, badge: "Fastest", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" },
+            { id: 2, name: "Priya's Fresh Juices", rating: 4.6, ratingCount: 218, badge: "Fastest", image: "https://images.unsplash.com/photo-1553530666-ba2a7fc5c5ca?w=400" },
+            { id: 3, name: "Samosa King", rating: 4.7, ratingCount: 291, badge: "Fastest", image: "https://images.unsplash.com/photo-1569556016067-6b82b55170c7?w=400" },
+            { id: 4, name: "Sweet Dreams Bakery", rating: 4.5, ratingCount: 156, badge: "Fresh", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" },
+            { id: 5, name: "Chai Walah Express", rating: 4.9, ratingCount: 504, badge: "Fastest", image: "https://images.unsplash.com/photo-1597318573908-44e1a5670b10?w=400" },
+            { id: 6, name: "Street Tacos Hub", rating: 4.4, ratingCount: 189, badge: "Popular", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400" },
+            { id: 7, name: "Dosa Delights", rating: 4.7, ratingCount: 267, badge: "Fastest", image: "https://images.unsplash.com/photo-1585238341710-4dd0a06a3a5e?w=400" },
+            { id: 8, name: "Momo Express", rating: 4.6, ratingCount: 325, badge: "Fastest", image: "https://images.unsplash.com/photo-1539136881198-d3873b505be9?w=400" },
+            { id: 9, name: "Grill Master BBQ", rating: 4.8, ratingCount: 412, badge: "Fastest", image: "https://images.unsplash.com/photo-1565958011504-92626ef32446?w=400" },
+            { id: 10, name: "Veggie Paradise", rating: 4.3, ratingCount: 134, badge: "Fresh", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" },
+        ];
+
+        const malls = [
+            {
+                id: 1,
+                name: "City Mall Central",
+                image: "https://images.unsplash.com/photo-1519167758481-dc8997617291?w=800",
+                offers: ["50% OFF Fashion", "Buy 1 Get 1 Electronics"],
+                stores: 150
+            },
+            {
+                id: 2,
+                name: "Grand Plaza Shopping Hub",
+                image: "https://images.unsplash.com/photo-1567521464027-f127ff144326?w=800",
+                offers: ["Mega Food Court Sale", "Premium Brands Clearance"],
+                stores: 200
+            },
+            {
+                id: 3,
+                name: "Premium Outlets Complex",
+                image: "https://images.unsplash.com/photo-1511629824806-a70a0b56cbad?w=800",
+                offers: ["70% OFF Designer Brands", "Free Parking All Day"],
+                stores: 120
+            },
+        ];
+
+        const products = [
+            { id: 1, name: "Fresh Tomatoes (1kg)", price: 45, image: "https://images.unsplash.com/photo-1561181286-d3fee7d55364?w=300", category: "Vegetables" },
+            { id: 2, name: "Onions (1kg)", price: 35, image: "https://images.unsplash.com/photo-1587049352693-7dbc7706b2b2?w=300", category: "Vegetables" },
+            { id: 3, name: "Potatoes (2kg)", price: 50, image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300", category: "Vegetables" },
+            { id: 4, name: "Green Chillies (500g)", price: 40, image: "https://images.unsplash.com/photo-1585518419759-3b4817cfb5e1?w=300", category: "Vegetables" },
+            { id: 5, name: "Banana Bundle (12pcs)", price: 60, image: "https://images.unsplash.com/photo-1541877441-c4282acd89fc?w=300", category: "Fruits" },
+            { id: 6, name: "Fresh Apples (1kg)", price: 120, image: "https://images.unsplash.com/photo-1560806401-90a57d23f1f8?w=300", category: "Fruits" },
+            { id: 7, name: "Oranges (1kg)", price: 55, image: "https://images.unsplash.com/photo-1580958375944-abd7e991f971?w=300", category: "Fruits" },
+            { id: 8, name: "Milk (1L)", price: 65, image: "https://images.unsplash.com/photo-1585968269902-7aae4d4ce889?w=300", category: "Dairy" },
+            { id: 9, name: "Yogurt (500g)", price: 45, image: "https://images.unsplash.com/photo-1488477181946-6428a0291840?w=300", category: "Dairy" },
+            { id: 10, name: "Paneer (500g)", price: 85, image: "https://images.unsplash.com/photo-1452894908502-19eba42fb335?w=300", category: "Dairy" },
+            { id: 11, name: "Butter (200g)", price: 75, image: "https://images.unsplash.com/photo-1561758033-d89a0ad7a01a?w=300", category: "Dairy" },
+            { id: 12, name: "Chips Masala (50g)", price: 20, image: "https://images.unsplash.com/photo-1599599810694-b5ac4dd87e8f?w=300", category: "Snacks" },
+            { id: 13, name: "Biscuits Pack (250g)", price: 35, image: "https://images.unsplash.com/photo-1535920527894-b400b62fe5b0?w=300", category: "Snacks" },
+            { id: 14, name: "Cookies Bundle", price: 55, image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=300", category: "Snacks" },
+            { id: 15, name: "Popcorn (200g)", price: 40, image: "https://images.unsplash.com/photo-1599599810694-b5ac4dd87e8f?w=300", category: "Snacks" },
+            { id: 16, name: "Turmeric Powder (500g)", price: 120, image: "https://images.unsplash.com/photo-1584599810694-b5ac4dd87e8f?w=300", category: "Spices" },
+            { id: 17, name: "Cumin Seeds (200g)", price: 85, image: "https://images.unsplash.com/photo-1599599810694-b5ac4dd87e8f?w=300", category: "Spices" },
+            { id: 18, name: "Garam Masala (100g)", price: 95, image: "https://images.unsplash.com/photo-1599599810694-b5ac4dd87e8f?w=300", category: "Spices" },
+            { id: 19, name: "Red Chilli Powder (200g)", price: 75, image: "https://images.unsplash.com/photo-1599599810694-b5ac4dd87e8f?w=300", category: "Spices" },
+            { id: 20, name: "Mustard Seeds (100g)", price: 65, image: "https://images.unsplash.com/photo-1599599810694-b5ac4dd87e8f?w=300", category: "Spices" },
+        ];
+
+        let cart = [];
+
+        // Initialize app
+        function init() {
+            renderVendors();
+            renderMalls();
+            renderProducts();
+            setupEventListeners();
+        }
+
+        // Render Vendors
+        function renderVendors() {
+            const vendorsGrid = document.getElementById('vendors-grid');
+            vendorsGrid.innerHTML = vendors.map(vendor => `
+                <div class="card-hover bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md">
+                    <img src="${vendor.image}" alt="${vendor.name}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-gray-900">${vendor.name}</h3>
+                            <span class="badge-fastest text-white text-xs font-bold px-3 py-1 rounded-full">${vendor.badge}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="flex items-center">
+                                <span class="star-rating text-lg">★</span>
+                                <span class="font-bold text-gray-900">${vendor.rating}</span>
+                            </div>
+                            <span class="text-xs text-gray-500">(${vendor.ratingCount})</span>
+                        </div>
+                        <button 
+                            onclick="giveRating(${vendor.id})" 
+                            class="w-full bg-blue-600 text-white font-semibold py-2 rounded-xl hover:bg-blue-700 transition"
+                        >
+                            Give Rating
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Malls
+        function renderMalls() {
+            const mallsGrid = document.getElementById('malls-grid');
+            mallsGrid.innerHTML = malls.map(mall => `
+                <div class="card-hover bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md">
+                    <img src="${mall.image}" alt="${mall.name}" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">${mall.name}</h3>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${mall.offers.map(offer => `
+                                <span class="bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-full">${offer}</span>
+                            `).join('')}
+                        </div>
+                        <p class="text-sm text-gray-600 font-semibold">${mall.stores}+ Stores</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Products
+        function renderProducts() {
+            const productsGrid = document.getElementById('products-grid');
+            productsGrid.innerHTML = products.map(product => `
+                <div class="card-hover bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <h4 class="font-semibold text-gray-900 text-sm mb-1">${product.name}</h4>
+                        <p class="text-xs text-gray-600 mb-2">Same as Shop Price</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-lg text-gray-900">₹${product.price}</span>
+                            <button 
+                                onclick="addToCart(${product.id}, '${product.name}', ${product.price})"
+                                class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add to Cart
+        function addToCart(id, name, price) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            updateCartCount();
+            showToast(`${name} added to cart!`);
+        }
+
+        // Update Cart Count
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        // Give Rating
+        function giveRating(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            vendor.ratingCount++;
+            vendor.rating = Math.min(5, vendor.rating + 0.01);
+            renderVendors();
+            showToast(`Thank you! You rated ${vendor.name} ⭐`);
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            const fabBtn = document.getElementById('fab-btn');
+            const fabLabel = document.getElementById('fab-label');
+            const vendorModal = document.getElementById('vendor-modal');
+            const modalClose = document.getElementById('modal-close');
+            const vendorForm = document.getElementById('vendor-form');
+
+            fabBtn.addEventListener('click', () => {
+                vendorModal.classList.remove('hidden');
+            });
+
+            modalClose.addEventListener('click', () => {
+                vendorModal.classList.add('hidden');
+            });
+
+            vendorModal.addEventListener('click', (e) => {
+                if (e.target === vendorModal) {
+                    vendorModal.classList.add('hidden');
+                }
+            });
+
+            vendorForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const itemName = document.getElementById('item-name').value;
+                const itemPrice = document.getElementById('item-price').value;
+                const itemImage = document.getElementById('item-image').value;
+                
+                // Add new product to the grid
+                products.push({
+                    id: products.length + 1,
+                    name: itemName,
+                    price: parseInt(itemPrice),
+                    image: itemImage,
+                    category: document.getElementById('item-category').value
+                });
+
+                renderProducts();
+                vendorForm.reset();
+                vendorModal.classList.add('hidden');
+                showToast(`"${itemName}" posted to market! 🎉`);
+            });
+
+            // Cart button
+            document.getElementById('cart-btn').addEventListener('click', () => {
+                if (cart.length === 0) {
+                    showToast('Your cart is empty!');
+                } else {
+                    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                    showToast(`${cart.length} item(s) in cart • Total: ₹${total}`);
+                }
+            });
+
+            // Search functionality
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                // Search implementation can be enhanced
+            });
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Start the app
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
